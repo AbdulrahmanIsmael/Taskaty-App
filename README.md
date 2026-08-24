@@ -1,8 +1,8 @@
 # Taskaty
 
-A mobile task management application built from scratch — my first complete mobile app, built with a product mindset rather than as a basic Todo List tutorial.
+A mobile task management application built from scratch, my first complete mobile app, built with a product mindset rather than as a basic Todo List tutorial.
 
-Taskaty helps users organize daily tasks, track progress, and stay consistent through completed-task tracking and streaks. It includes a full authentication flow, a real backend (Supabase), user-specific data isolation, and account management — not just local/mock data.
+Taskaty helps users organize daily tasks, track progress, and stay consistent through completed-task tracking and streaks. It includes a full authentication flow, a real backend (Supabase), user-specific data isolation, and account management, and not just local/mock data.
 
 **Current version:** `v1.0.1` (patch release, bug fixes over the initial `v1.0.0`)
 
