@@ -126,11 +126,17 @@ export function TaskForm({
     let formattedTime = undefined;
 
     if (date) {
-      formattedDate = date.toLocaleDateString();
-      formattedTime = date.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      });
+      // Use consistent format across Android & iOS
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      formattedDate = `${year}-${month}-${day}`;
+
+      let hours = date.getHours();
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+      const ampm = hours >= 12 ? "PM" : "AM";
+      hours = hours % 12 || 12;
+      formattedTime = `${String(hours).padStart(2, "0")}:${minutes} ${ampm}`;
     }
 
     onSubmit({

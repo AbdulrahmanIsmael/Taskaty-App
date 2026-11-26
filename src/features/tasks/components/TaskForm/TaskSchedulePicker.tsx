@@ -2,6 +2,7 @@ import DateTimePicker, {
   DateTimePickerAndroid,
 } from "@react-native-community/datetimepicker";
 import {
+  Modal,
   Platform,
   StyleSheet,
   Text,
@@ -24,31 +25,66 @@ export function TaskSchedulePicker({
 }: TaskSchedulePickerProps) {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
+  // Temp value for iOS spinner — only committed on "Done"
+  const [tempDate, setTempDate] = useState<Date>(new Date());
 
-  const handleDateSelect = (event: any, selectedDate?: Date) => {
-    setShowDatePicker(false);
-    if (!selectedDate) return;
+  const handleDateSelect = (_event: any, selectedDate?: Date) => {
+    if (Platform.OS === "android") {
+      // Android dismisses automatically; apply right away
+      if (!selectedDate) return;
 
-    const currentDate = date || new Date();
-    const newDate = new Date(selectedDate);
+      const currentDate = date || new Date();
+      const newDate = new Date(selectedDate);
+      newDate.setHours(currentDate.getHours());
+      newDate.setMinutes(currentDate.getMinutes());
+      onDateChange(newDate);
+      return;
+    }
 
-    newDate.setHours(currentDate.getHours());
-    newDate.setMinutes(currentDate.getMinutes());
-
-    onDateChange(newDate);
+    // iOS: update temp value as the user scrolls the spinner
+    if (selectedDate) setTempDate(selectedDate);
   };
 
-  const handleTimeSelect = (event: any, selectedTime?: Date) => {
-    setShowTimePicker(false);
+  const handleTimeSelect = (_event: any, selectedTime?: Date) => {
+    if (Platform.OS === "android") {
+      if (!selectedTime) return;
 
-    if (!selectedTime) return;
+      const newDate = date ? new Date(date) : new Date();
+      newDate.setHours(selectedTime.getHours());
+      newDate.setMinutes(selectedTime.getMinutes());
+      onDateChange(newDate);
+      return;
+    }
 
-    const newDate = date ? new Date(date) : new Date();
+    // iOS: update temp value as the user scrolls the spinner
+    if (selectedTime) setTempDate(selectedTime);
+  };
 
-    newDate.setHours(selectedTime.getHours());
-    newDate.setMinutes(selectedTime.getMinutes());
+  const openIOSDatePicker = () => {
+    setTempDate(date || new Date());
+    setShowDatePicker(true);
+  };
 
+  const openIOSTimePicker = () => {
+    setTempDate(date || new Date());
+    setShowTimePicker(true);
+  };
+
+  const confirmIOSDate = () => {
+    const currentDate = date || new Date();
+    const newDate = new Date(tempDate);
+    newDate.setHours(currentDate.getHours());
+    newDate.setMinutes(currentDate.getMinutes());
     onDateChange(newDate);
+    setShowDatePicker(false);
+  };
+
+  const confirmIOSTime = () => {
+    const newDate = date ? new Date(date) : new Date();
+    newDate.setHours(tempDate.getHours());
+    newDate.setMinutes(tempDate.getMinutes());
+    onDateChange(newDate);
+    setShowTimePicker(false);
   };
 
   return (
@@ -65,7 +101,7 @@ export function TaskSchedulePicker({
                 onValueChange: handleDateSelect,
               });
             } else {
-              setShowDatePicker(true);
+              openIOSDatePicker();
             }
           }}
         >
@@ -86,7 +122,7 @@ export function TaskSchedulePicker({
                 onValueChange: handleTimeSelect,
               });
             } else {
-              setShowTimePicker(true);
+              openIOSTimePicker();
             }
           }}
         >
@@ -102,26 +138,54 @@ export function TaskSchedulePicker({
         </TouchableOpacity>
       </View>
 
-      {Platform.OS === "ios" && showDatePicker && (
-        <DateTimePicker
-          value={date || new Date()}
-          mode="date"
-          display="default"
-          onValueChange={handleDateSelect}
-          onDismiss={() => setShowDatePicker(false)}
-          onNeutralButtonPress={() => setShowDatePicker(false)}
-        />
+      {/* iOS Date Picker Modal */}
+      {Platform.OS === "ios" && (
+        <Modal visible={showDatePicker} transparent animationType="slide">
+          <View style={styles.modalOverlay}>
+            <View style={styles.pickerSheet}>
+              <View style={styles.pickerHeader}>
+                <TouchableOpacity onPress={() => setShowDatePicker(false)}>
+                  <Text style={styles.pickerCancel}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={confirmIOSDate}>
+                  <Text style={styles.pickerDone}>Done</Text>
+                </TouchableOpacity>
+              </View>
+              <DateTimePicker
+                value={tempDate}
+                mode="date"
+                display="spinner"
+                onValueChange={handleDateSelect}
+                style={styles.picker}
+              />
+            </View>
+          </View>
+        </Modal>
       )}
 
-      {Platform.OS === "ios" && showTimePicker && (
-        <DateTimePicker
-          value={date || new Date()}
-          mode="time"
-          display="default"
-          onValueChange={handleTimeSelect}
-          onDismiss={() => setShowTimePicker(false)}
-          onNeutralButtonPress={() => setShowTimePicker(false)}
-        />
+      {/* iOS Time Picker Modal */}
+      {Platform.OS === "ios" && (
+        <Modal visible={showTimePicker} transparent animationType="slide">
+          <View style={styles.modalOverlay}>
+            <View style={styles.pickerSheet}>
+              <View style={styles.pickerHeader}>
+                <TouchableOpacity onPress={() => setShowTimePicker(false)}>
+                  <Text style={styles.pickerCancel}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={confirmIOSTime}>
+                  <Text style={styles.pickerDone}>Done</Text>
+                </TouchableOpacity>
+              </View>
+              <DateTimePicker
+                value={tempDate}
+                mode="time"
+                display="spinner"
+                onValueChange={handleTimeSelect}
+                style={styles.picker}
+              />
+            </View>
+          </View>
+        </Modal>
       )}
     </View>
   );
@@ -148,5 +212,38 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.gray900,
     fontWeight: "500",
+  },
+  modalOverlay: {
+    flex: 1,
+    justifyContent: "flex-end",
+    backgroundColor: "rgba(0,0,0,0.4)",
+  },
+  pickerSheet: {
+    backgroundColor: colors.white,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    paddingBottom: 30,
+  },
+  pickerHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.gray100,
+  },
+  pickerCancel: {
+    fontSize: 16,
+    color: colors.gray500,
+    fontWeight: "500",
+  },
+  pickerDone: {
+    fontSize: 16,
+    color: colors.primary,
+    fontWeight: "600",
+  },
+  picker: {
+    height: 200,
   },
 });

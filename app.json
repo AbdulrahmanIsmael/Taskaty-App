@@ -9,7 +9,11 @@
     "scheme": "taskatyapp",
     "ios": {
       "supportsTablet": true,
-      "icon": "./assets/ios-icon.png"
+      "icon": "./assets/ios-icon.png",
+      "bundleIdentifier": "com.abdulrahmanismael.Taskaty",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -20,6 +24,11 @@
       },
       "package": "com.abdulrahmanismael.Taskaty",
       "softwareKeyboardLayoutMode": "pan"
+    },
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#6A3DE8"
     },
     "web": {
       "favicon": "./assets/favicon.png"

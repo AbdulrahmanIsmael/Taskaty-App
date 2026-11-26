@@ -5,10 +5,12 @@ import OnboardingItem from "../components/OnboardingItem";
 import OnboardingNav from "../components/OnboardingNav";
 import { colors } from "@/theme/colors";
 import { slides } from "../data/slides";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const { width } = Dimensions.get("window");
 
 const Onboarding = () => {
+  const insets = useSafeAreaInsets();
   const flatListRef = useRef<FlatList>(null);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const scrollX = useRef(new Animated.Value(0)).current;
@@ -22,7 +24,12 @@ const Onboarding = () => {
   const viewConfig = useRef({ viewAreaCoveragePercentThreshold: 50 }).current;
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 20 },
+      ]}
+    >
       <Animated.FlatList
         data={slides}
         ref={flatListRef}
@@ -56,8 +63,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.primary,
-    paddingTop: 80,
-    paddingBottom: 60,
   },
 });
 

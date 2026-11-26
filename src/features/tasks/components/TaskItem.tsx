@@ -21,6 +21,13 @@ const priorityConfig: Record<
   low: { color: colors.success, bg: "#F0FDF4", label: "Low" },
 };
 
+function formatDisplayDate(isoDate: string): string {
+  const d = new Date(isoDate + "T00:00:00");
+  if (isNaN(d.getTime())) return isoDate;
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+}
+
 export function TaskItem({ task, onPress, onToggleComplete, onEdit, onDelete }: TaskItemProps) {
   const pc = priorityConfig[task.priority];
 
@@ -83,7 +90,7 @@ export function TaskItem({ task, onPress, onToggleComplete, onEdit, onDelete }: 
                       size={12}
                       color={colors.gray500}
                     />
-                    <Text style={styles.metaText}>{task.date}</Text>
+                    <Text style={styles.metaText}>{formatDisplayDate(task.date)}</Text>
                   </View>
                 )}
                 {task.time && (
